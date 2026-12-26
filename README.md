@@ -21,3 +21,31 @@
 | `. : ALIGN(4);` | Rounds the cursor to the next multiple of **4 Bytes** | 
 | `. += 128 * 1024;` |  Move the coursor to 128KB
 | `__stack_top = .` | `__stack_top` is now at `.` address
+
+## Minimal Kernel
+
+### Definitons of memset and typedefs
+| Code | Description |
+| --- | --- | 
+| `typedef unsigned char uint_t` <br> `typedef unsigned int uint32_t` <br> `typedef uint32_t size_t` | typedef gives a different type another name 
+| `extern char __bss[], __bss_end[], __stack_top[];` | `extern` means "these are defined elsewhere". <br> Writing `[]` makes each name give the address, without `[]` it gives the 0th bytes of `.bss` section.
+| `void *memset(void *buf, char c, size_t n)` | It fills `n` bytes of `c` starting at `buf`.
+| ` uint8_t *p = (uint8_t *) buf;` | Makes the data at `buf` read as a single byte |
+| `while (n--)` <br> `*p++ = c` | Put the value of `c` into the address at `p` and advance the pointer by 1 Bytes (uint_t *).
+| `return buf` | Returns the original start address.
+
+### Kernel Code
+| Code | Description |
+| --- | --- | 
+| `void kernel_main(void) {` <br> &nbsp;&nbsp;&nbsp;&nbsp; `memset(__bss, 0,` <br> &nbsp;&nbsp;&nbsp;&nbsp;`(size_t) __bss_end -`<br> &nbsp;&nbsp;&nbsp;&nbsp;` (size_t) __bss);` | Starting at adress of `__bss`, write zeroes. <br> The length is the end minus the starting address (in Bytes).
+|`for (;;)` | Endless Loop |
+
+### Boot Code
+| Code | Description |
+| --- | --- | 
+| `__attribute__((section(".text.boot")))` | Put this function in `.text.book`, which Linker places in `0x80200000`.
+| `__attribute__((naked))` <br> &nbsp;&nbsp;&nbsp;&nbsp; `void boot(void) {` | `naked` tells the compiler to not add its usual startup code to the function. <br> That code might use the stack which is not setup yet.
+| `__asm__ __volatile__(` | This inserts assembly inside C. `__volatile__` tells compiler not to remove it
+|`"mv sp, %[stack_top]\n"` | Copy the stack's top address into sp, the stack pointer register.
+| `j kernel_main\n"` | jump to kernel_main without saving a return address
+|`:` <br> `: [stack_top] "r" (__stack_top)` | The first semicolon lists the output (none). <br> The second semicolon lists input : <br>Put __stack_top in a register `"r"` and call it `%[stack_top]`
