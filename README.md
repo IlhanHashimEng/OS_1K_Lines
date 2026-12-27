@@ -49,3 +49,11 @@
 |`"mv sp, %[stack_top]\n"` | Copy the stack's top address into sp, the stack pointer register.
 | `j kernel_main\n"` | jump to kernel_main without saving a return address
 |`:` <br> `: [stack_top] "r" (__stack_top)` | The first semicolon lists the output (none). <br> The second semicolon lists input : <br>Put __stack_top in a register `"r"` and call it `%[stack_top]`
+
+### OpenSBI Function Calls
+| Code | Description |
+| --- | --- | 
+| `struct sbiret sbi_call(long arg0, long arg1, long arg2, long arg3, long arg4,long arg5, long fid, long eid)` | `arg0` to `arg5` are the data requests <br> `eid` (extension ID) picks the group of services <br> `fid` (Function ID) picks the function within that group <br> It retuns `struct sbiret` which returns two values 
+| `register long a0 __asm__("a0") = arg0;` | First `a0` is the C name <br> Second `a0` is the Real CPU register name. 
+| `__asm__ __volatile__("ecall"` <br> &nbsp;&nbsp;&nbsp;&nbsp;     `: "=r"(a0), "=r"(a1)        // out`<br> &nbsp;&nbsp;&nbsp;&nbsp;   `: "r"(a0), "r"(a1), ... // in`         <br> &nbsp;&nbsp;&nbsp;&nbsp;`: "memory");` | `ecall` switches CPU into priveleged mode, where OpenSBI runs. <br> `inputs` make sure all 8 registers are filled before `ecall` <br> `outputs` say that register `a0` and `a1` come back with new values <br> `"memory"` stops compiler from asuming memory is unchanged across call. | 
+| `return (struct sbiret){.error = a0, .value = a1};` | `a0` becomes `error` <br> `a1` becomes `value`.
