@@ -57,3 +57,60 @@
 | `register long a0 __asm__("a0") = arg0;` | First `a0` is the C name <br> Second `a0` is the Real CPU register name. 
 | `__asm__ __volatile__("ecall"` <br> &nbsp;&nbsp;&nbsp;&nbsp;     `: "=r"(a0), "=r"(a1)        // out`<br> &nbsp;&nbsp;&nbsp;&nbsp;   `: "r"(a0), "r"(a1), ... // in`         <br> &nbsp;&nbsp;&nbsp;&nbsp;`: "memory");` | `ecall` switches CPU into priveleged mode, where OpenSBI runs. <br> `inputs` make sure all 8 registers are filled before `ecall` <br> `outputs` say that register `a0` and `a1` come back with new values <br> `"memory"` stops compiler from asuming memory is unchanged across call. | 
 | `return (struct sbiret){.error = a0, .value = a1};` | `a0` becomes `error` <br> `a1` becomes `value`.
+
+### C Standard Library
+| Code | Description |
+| --- | --- | 
+| `paddr_t` | Type that represents Physical Memory
+| `vaddr_t` | Type that represents Virtual Memory
+| `align_up` | Rounds up `value` to the nearest multple of `align`. `align` must be a power of 2.
+| `is_aligned` | Check if `value` is a multiple of `align`. `align` must be a power of 2.
+| `offsetof` | Returns the offset of a member within a structure
+
+#### Memory Operations
+
+The `memcpy` function copies `n` Bytes from `src` to `dst`.
+
+```
+void *memcpy(void *dst, const void *src, size_t n) 
+{
+    uint8_t *d = (uint8_t *) dst;
+    const uint8_t *s = (const uint8_t *) src;
+    while (n--)
+        *d++ = *s++;
+    return dst;
+}
+```
+
+The `memset` function fill the first `n` Bytes of `buf` with `c`.
+
+```
+void *memset(void *buf, char c, size_t n) {
+    uint8_t *p = (uint8_t *) buf;
+    while (n--)
+        *p++ = c;
+    return buf;
+}
+```
+
+#### String Operations
+
+`strcpy` copies string from `src` to `dst`.
+
+```
+char *strcpy(char *dst, const char *src) {
+    char *d = dst;
+    while (*src)
+        *d++ = *src++;
+    *d = '\0';
+    return dst;
+}
+```
+
+`strcmp` compares two strings
+
+| Condition | Result | 
+| --- | --- |
+| `s1` == `s2` | 0 | 
+| `s1` > `s2` | +Ve Value | 
+| `s1` < `s2` | -Ve Value | 
