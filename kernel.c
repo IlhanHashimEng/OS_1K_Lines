@@ -36,6 +36,9 @@ void kernel_main(void) {
     printf("\n\nHello %s\n", "World!");
     printf("1 + 2 = %d, %x, %X\n", 1 + 2, 0x1234abcd, 0x1234def);
 
+    PANIC("booted!");
+    printf("\n\nunreachable\n");
+
     for (;;) {
         __asm__ __volatile__("wfi");
     }

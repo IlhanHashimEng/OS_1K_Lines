@@ -114,3 +114,17 @@ char *strcpy(char *dst, const char *src) {
 | `s1` == `s2` | 0 | 
 | `s1` > `s2` | +Ve Value | 
 | `s1` < `s2` | -Ve Value | 
+
+## Kernel Panic 
+
+`Kernel` panic occurs when 
+- Enters unrecoverable error
+
+| Code | Explanation | 
+| --- | --- |
+| `#define PANIC(fmt, ...)` | Macro that takes a format and any other args with it | 
+| `do {...}` | `do` is used to help with if else statement and ;. <br> This is just to ensure the print happens together.
+| `__LINE__` `__FILE__` | Used to show while "line" and "file" the error occured | 
+| `##__VA_ARGS` | Print out the args for the format specifier. <br> `##` is so the preceding comma is not used. |
+
+
